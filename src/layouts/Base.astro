@@ -1,0 +1,39 @@
+---
+import '../styles/site.css';
+import { profile, sitePath } from '../lib/portfolio';
+const { title, description, active } = Astro.props;
+const pageTitle = title ? `${title} | ${profile.name}` : `${profile.name} | Software & QA Engineer`;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#101117" />
+    <link rel="icon" href={sitePath('favicon.png')} />
+    <title>{pageTitle}</title>
+  </head>
+  <body data-track={active}>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="identity" href={sitePath()} aria-label="Abdulrahman Hossam home"><span class="monogram" aria-hidden="true">AH.</span><span>Abdulrahman <strong>Hossam</strong></span></a>
+        <nav aria-label="Main">
+          <a href={sitePath('#about')}>About</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>{profile.name}</strong><br/><small>{profile.location}</small></p>
+        <nav aria-label="Contact">
+          <a href={`mailto:${profile.email}`}>Email</a>
+          <a href={profile.linkedin}>LinkedIn</a>
+          <a href={profile.github}>GitHub</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

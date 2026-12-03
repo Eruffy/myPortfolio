@@ -1,0 +1,52 @@
+---
+import Portrait from '../components/Portrait.astro';
+import Base from '../layouts/Base.astro';
+import InternshipCredentials from '../components/InternshipCredentials.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { media, projects, sitePath, tracks, type Track } from '../lib/portfolio';
+export function getStaticPaths() {
+  return (Object.keys(tracks) as Track[]).map(key => ({ params: { track: tracks[key].slug }, props: { track: key } }));
+}
+const { track } = Astro.props;
+const current = tracks[track];
+
+const work = (await projects())
+  .filter(project => project.data.focus[track])
+  .sort(({ data: a }, { data: b }) => (a.focusOrder?.[track] ?? a.order) - (b.focusOrder?.[track] ?? b.order));
+---
+<Base title={current.name} description={current.intro} active={track}>
+  <div class="wrap">
+    <div class="breadcrumbs"><a href={sitePath()}>Portfolio</a><span>/</span><span>{current.name}</span></div>
+    <section class:list={['track-hero', track]}>
+      <div class="track-intro"><p class="eyebrow">{current.label}</p>
+      <h1>{current.name}<em>.</em></h1>
+      <p class="lead">{current.intro}</p>
+      <div class="hero-actions"><a class="button" href={media(`abdulrahman-hossam-${current.slug}.pdf`)} download>Download résumé</a></div></div>
+      <Portrait variant={track} />
+    </section>
+    <section class="section" id="cases">
+      <div class="section-head"><h2>Selected work</h2></div>
+      <div class="project-grid track-grid">{work.map(project => <ProjectCard {project} {track} />)}</div>
+    </section>
+    <InternshipCredentials {track} />
+    <section class="section about"><h2>Inside my process</h2><div class="process">
+      {(track === 'qa' ? [
+        ['Design the coverage','I mapped bilingual student journeys across desktop and Android, including right-to-left layouts, theme changes and navigation between screens.'],
+        ['Explore beyond the script','After structured cases, I tested interactions between features and checked how clearly the interface communicated the outcome.'],
+        ['Report for release','I documented expected and actual behavior, severity and priority, then translated the results into a release-readiness summary.']
+      ] : [
+        ['Model the system','For Qurany, I designed the database and versioned APIs for bookmarks, accounts and recitation history.'],
+        ['Choose where work runs','Live recitation uses on-device matching. Server-side speech recognition and sequence alignment handle deeper analysis.'],
+        ['Deliver the application','For the exam platform, I packaged the application with Docker, deployed it to Railway and used JSON question banks to keep retrieval fast.']
+      ]).map(([title,copy]) => <details name="process"><summary>{title}</summary><p>{copy}</p></details>)}
+    </div></section>
+    <section class="section about">
+      <h2>Skills in practice</h2><div class="skill-board">
+        {work.flatMap(project => project.data.tags).filter((tag,index,all) => all.indexOf(tag) === index).map(tag => <details name="skill">
+          <summary>{tag}</summary><div>{work.filter(project => project.data.tags.includes(tag)).map(project => <a href={sitePath(`${current.slug}/${project.id}/`)}>{project.data.title}</a>)}</div>
+        </details>)}
+      </div>
+    </section>
+  </div>
+</Base>
+

@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { media, projectPath, sitePath, tracks, type Track } from '../lib/portfolio';
+interface Props { project: CollectionEntry<'projects'>; track?: Track; }
+const { project, track } = Astro.props;
+const { title, type, summary, focus, cover, tags, year } = project.data;
+const href = track ? sitePath(`${tracks[track].slug}/${project.id}/`) : projectPath(project.id);
+const variant = project.id === 'qurany' ? 'mobile' : cover ? 'wide' : 'qa';
+---
+<article class="project-card">
+  <a class:list={['project-cover', variant]} href={href} tabindex="-1" aria-hidden="true">
+    {cover ? <img src={media(cover)} alt="" loading="lazy" /> : (
+      <div class="qa-art"><span>QA REVIEW</span><strong>AR<span>/</span>EN</strong><small>Desktop آ· Android آ· RTL / LTR</small></div>
+    )}
+  </a>
+  {project.data.gallery.length > 0 && <details class="preview-drawer">
+    <summary>Preview screens <small>{project.data.gallery.length}</small></summary>
+    <div class="preview-strip" tabindex="0" aria-label={`${title} screenshots`}>
+      {project.data.gallery.map(item => <figure><a href={media(item.file)}><img src={media(item.file)} alt={item.caption} loading="lazy" /></a><figcaption>{item.caption}</figcaption></figure>)}
+    </div>
+  </details>}
+  <div class="project-card-copy">
+    <p class="eyebrow">{type} <span>آ·</span> {year}</p>
+    <h3><a href={href}>{title}</a></h3>
+    <p>{(track && focus[track]) || summary}</p>
+    <ul class="tags" aria-label="Skills and technologies">{tags.slice(0, 4).map(tag => <li>{tag}</li>)}</ul>
+  </div>
+</article>
+

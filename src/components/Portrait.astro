@@ -1,0 +1,53 @@
+---
+import { media, type Track } from '../lib/portfolio';
+interface Props { variant?: Track | 'about' }
+const { variant = 'about' } = Astro.props;
+---
+<div class:list={['portrait', 'portrait-' + variant]}>
+  <div class="frame"><img src={media('abdulrahman-portrait.webp')} alt="Abdulrahman Hossam" loading={variant === 'about' ? 'lazy' : 'eager'} /><img class="smile" src={media('abdulrahman-smile.webp')} alt="" loading={variant === 'about' ? 'lazy' : 'eager'} />{variant === 'about' && <button class="expression" type="button" aria-label="Hold smiling expression" aria-pressed="false">☺</button>}</div>
+</div>
+<style>
+.portrait{position:relative;isolation:isolate;width:min(13rem,100%);padding:.75rem;margin-top:1rem}
+.frame{position:relative;overflow:hidden;border:2px solid #cdb8ff;border-radius:1.35rem;background:#fff;aspect-ratio:4/5}
+img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
+.portrait-software::before,.portrait-software::after,.portrait-qa::before,.portrait-qa::after{content:'';position:absolute;inset:.75rem;z-index:-1;transition:transform .45s ease}
+.portrait-software::before,.portrait-software::after{border-radius:1.35rem;background:#9d7cda;transform:rotate(-9deg)}
+.portrait-software::after{background:#dbc7ff;transform:rotate(-4deg)}
+.portrait-software:hover::before{transform:rotate(-13deg)}
+.portrait-qa{padding:1.4rem}.portrait-qa .frame{border-radius:50%;border-color:#abebd1;aspect-ratio:1}
+.portrait-qa::before,.portrait-qa::after{border:1px solid #99dcbe;border-radius:50%;inset:1rem;transform:scaleX(1.18) rotate(-22deg)}
+.portrait-qa::after{inset:.65rem;transform:scaleX(.93) rotate(22deg)}
+.portrait-qa:hover::before{transform:rotate(22deg) scaleX(1.18)}
+.portrait-about .frame{aspect-ratio:1;border-radius:1rem}
+@media(prefers-reduced-motion:reduce){.portrait::before,.portrait::after{transition:none}}
+.smile{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .2s ease-out}
+@media(hover:hover){.frame:hover .smile{opacity:1}}
+.frame:active .smile{opacity:1}
+@media(prefers-reduced-motion:reduce){.smile{transition:none}}
+</style>
+<style>
+.portrait-about{width:min(17rem,100%);perspective:800px;padding:.55rem;background:linear-gradient(135deg,#ceafff,#262631 48%,#9bdec8);border-radius:1.5rem;box-shadow:0 1rem 3rem #05050955}
+.portrait-about .frame{transform:rotateX(var(--pitch,0deg)) rotateY(var(--yaw,0deg));transition:transform .18s ease-out;border-color:#fffa}
+.expression{position:absolute;inset:auto .6rem .6rem auto;width:2.7rem;height:2.7rem;border-radius:50%;border:1px solid white;color:#241537;background:#e6d4ff;font:700 1.55rem/1 system-ui;cursor:pointer}
+.expression[aria-pressed=true]{background:#bdf5dc}
+.frame:has(.expression[aria-pressed=true]) .smile{opacity:1}
+@media(prefers-reduced-motion:reduce){.portrait-about .frame{transform:none;transition:none}}
+</style>
+<script>
+  for (const card of document.querySelectorAll<HTMLElement>('.portrait-about')) {
+    const toggle = card.querySelector('button');
+    toggle?.addEventListener('click', () => {
+      toggle.setAttribute('aria-pressed', String(toggle.getAttribute('aria-pressed') !== 'true'));
+    });
+    card.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse') return;
+      const box = card.getBoundingClientRect();
+      card.style.setProperty('--yaw', ((event.clientX - box.left) / box.width * 10 - 5) + 'deg');
+      card.style.setProperty('--pitch', (5 - (event.clientY - box.top) / box.height * 10) + 'deg');
+    });
+    card.addEventListener('pointerleave', () => {
+      card.style.removeProperty('--yaw');
+      card.style.removeProperty('--pitch');
+    });
+  }
+</script>

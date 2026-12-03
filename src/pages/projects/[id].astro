@@ -1,0 +1,8 @@
+---
+import CaseStudy from '../../components/CaseStudy.astro';
+import { projects } from '../../lib/portfolio';
+export async function getStaticPaths() {
+  return (await projects()).map(project => ({ params: { id: project.id }, props: { project } }));
+}
+---
+<CaseStudy project={Astro.props.project} />

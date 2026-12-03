@@ -1,0 +1,14 @@
+---
+import CaseStudy from '../../components/CaseStudy.astro';
+import { projects, tracks, type Track } from '../../lib/portfolio';
+export async function getStaticPaths() {
+  const work = await projects();
+  return (Object.keys(tracks) as Track[]).flatMap(track =>
+    work.filter(project => project.data.focus[track]).map(project => ({
+      params: { track: tracks[track].slug, id: project.id },
+      props: { track, project },
+    }))
+  );
+}
+---
+<CaseStudy {...Astro.props} />

@@ -1,0 +1,31 @@
+---
+import Portrait from '../components/Portrait.astro';
+import Base from '../layouts/Base.astro';
+import { sitePath, tracks, type Track } from '../lib/portfolio';
+
+---
+<Base description="Abdulrahman Hossam, software engineer and ISTQB-certified QA engineer. Explore selected software and quality engineering work.">
+  <div class="wrap">
+    <section class="gateway" id="work">
+      <p class="eyebrow">Abdulrahman Hossam · Giza, Egypt</p>
+      <h1>Choose your <em>path.</em></h1>
+      <div class="gates">
+        {(Object.keys(tracks) as Track[]).map(key => <a class:list={['gate',key]} href={sitePath(`${tracks[key].slug}/`)}>
+          <div class="object" aria-hidden="true">{Array.from({length: 10}, (_,i) => <i style={`--i:${i}`}></i>)}</div>
+          <div class="gate-copy"><p>{tracks[key].label}</p><h2>{tracks[key].name}</h2><span>Enter path <b aria-hidden="true">↗</b></span></div>
+        </a>)}
+      </div>
+    </section>
+    <section class="section about" id="about">
+      <div><h2>About me</h2><Portrait /></div>
+      <div class="profile-panels">
+        <details name="profile" open><summary>My background</summary><p>I’m Abdulrahman, a Software Engineering graduate from Cairo University and an ISTQB-certified tester in Giza, Egypt.</p></details>
+        <details name="profile"><summary>Client work</summary><p>In 2026 I delivered an Arabic-language exam platform and led a separate QA engagement for a bilingual learning platform.</p></details>
+        <details name="profile"><summary>Internship</summary><p>At Portolearn in 2025, I built a UiPath robot to automate course content extraction and capture answer data.</p></details>
+        <details name="profile"><summary>Education &amp; certifications</summary><p>B.Sc. in Software Engineering, Cairo University (2026). My certifications include ISTQB Foundation Level v4 and Red Hat OpenShift Development with Podman.</p></details>
+      </div>
+
+    </section>
+  </div>
+</Base>
+
